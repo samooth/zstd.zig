@@ -139,7 +139,7 @@ test "countMatchLength empty" {
 
 test "findMatches finds repeats" {
     const alloc = testing.allocator;
-    const src = "abcdef" ** 20;
+    const src = &repeatStr("abcdef", 20);
     const matches = try findMatches(alloc, src, 12);
     defer alloc.free(matches);
     try testing.expect(matches.len > 0);
@@ -147,4 +147,10 @@ test "findMatches finds repeats" {
         try testing.expect(m.length >= 4);
         try testing.expect(m.offset >= 1);
     }
+}
+
+fn repeatStr(comptime str: []const u8, comptime n: usize) [str.len * n]u8 {
+    var out: [str.len * n]u8 = undefined;
+    for (0..n) |i| @memcpy(out[i * str.len ..][0..str.len], str);
+    return out;
 }

@@ -245,7 +245,7 @@ test "trainCover prefers recurring chunks" {
 
 test "trainFastCover respects accel stride" {
     const alloc = testing.allocator;
-    const samples = [_][]const u8{"abcdefgh" ** 8};
+    const samples = [_][]const u8{&repeatStr("abcdefgh", 8)};
     var dict = try trainFastCoverImpl(alloc, &samples, .{ .dict_size = 64 }, 6, 16, 6, 2);
     defer dict.deinit();
     try testing.expect(dict.data.len > 0);
@@ -253,4 +253,10 @@ test "trainFastCover respects accel stride" {
 
 test "train rejects empty corpora" {
     try testing.expectError(error.InvalidDictionary, trainFromSamples(testing.allocator, &.{}, .{}));
+}
+
+fn repeatStr(comptime str: []const u8, comptime n: usize) [str.len * n]u8 {
+    var out: [str.len * n]u8 = undefined;
+    for (0..n) |i| @memcpy(out[i * str.len ..][0..str.len], str);
+    return out;
 }

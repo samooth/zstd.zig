@@ -743,7 +743,7 @@ test "multi-block frame crosses block boundary" {
 
 test "checksum detects single flipped bit" {
     const alloc = testing.allocator;
-    const src = "checksum bit-flip detection payload " ** 10;
+    const src = &repeatStr("checksum bit-flip detection payload ", 10);
     const c = try compressWithOptions(alloc, src, .{ .checksum = true });
     defer alloc.free(c);
     var bad = try alloc.dupe(u8, c);
@@ -754,7 +754,7 @@ test "checksum detects single flipped bit" {
 
 test "corrupted payload byte fails via checksum" {
     const alloc = testing.allocator;
-    const src = "payload to corrupt mid-stream for safety checks" ** 5;
+    const src = &repeatStr("payload to corrupt mid-stream for safety checks", 5);
     const c = try compressWithOptions(alloc, src, .{ .checksum = true });
     defer alloc.free(c);
     var bad = try alloc.dupe(u8, c);
@@ -840,7 +840,7 @@ test "decompressWithDict accepts valid frames" {
 
 test "streaming chunk boundaries 1..17 bytes" {
     const alloc = testing.allocator;
-    const src = "chunked streaming boundary sweep for zstd.zig" ** 6;
+    const src = &repeatStr("chunked streaming boundary sweep for zstd.zig", 6);
     const c = try compress(alloc, src);
     defer alloc.free(c);
     for (1..18) |step| {
@@ -886,4 +886,10 @@ test "level clamping helpers expose bounds" {
 test "spec version accessors" {
     try testing.expectEqualStrings("1.6.0", specVersionString());
     try testing.expect(spec_version_number == 10600);
+}
+
+fn repeatStr(comptime str: []const u8, comptime n: usize) [str.len * n]u8 {
+    var out: [str.len * n]u8 = undefined;
+    for (0..n) |i| @memcpy(out[i * str.len ..][0..str.len], str);
+    return out;
 }

@@ -118,7 +118,7 @@ test "decompressFrame round trip and consumed size" {
     var state = entropy_mod.State.init(alloc);
     defer state.deinit();
 
-    const payload = "frame-level round trip payload " ** 20;
+    const payload = &repeatStr("frame-level round trip payload ", 20);
     const comp = try compress_mod.compress(alloc, payload, .{});
     defer alloc.free(comp);
 
@@ -149,4 +149,10 @@ test "skipFrame sizes" {
     var buf: [32]u8 = undefined;
     const n = zstd_top.writeSkippableFrame(&buf, "meta", 2);
     try testing.expectEqual(n, try skipFrame(buf[0..n]));
+}
+
+fn repeatStr(comptime str: []const u8, comptime n: usize) [str.len * n]u8 {
+    var out: [str.len * n]u8 = undefined;
+    for (0..n) |i| @memcpy(out[i * str.len ..][0..str.len], str);
+    return out;
 }
